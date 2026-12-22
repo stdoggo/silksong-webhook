@@ -10,6 +10,7 @@ from pathlib import Path
 
 # Settings
 NOTIFY_NEW_MODS = False  # True: also announce newly uploaded mods
+EXCLUDED_CATEGORIES = {"AI Generated"}  # Mods with any of these tags are skipped
 API_URL = os.environ.get(
     "THUNDERSTORE_API_URL",
     "https://thunderstore.io/c/hollow-knight-silksong/api/v1/package-listing-index/",
@@ -36,12 +37,17 @@ def fetch_json(url):
     return json.loads(body)
 
 
+def is_excluded(package):
+    excluded = {category.casefold() for category in EXCLUDED_CATEGORIES}
+    return any(c.casefold() in excluded for c in package.get("categories") or [])
+
+
 def fetch_packages():
     """The index holds URLs to the chunks of the package list."""
     packages = [package for url in fetch_json(API_URL) for package in fetch_json(url)]
     if not packages:
         raise RuntimeError("Thunderstore returned an empty list")
-    return packages
+    return [package for package in packages if not is_excluded(package)]
 
 
 def latest_version(package):
@@ -63,17 +69,20 @@ def find_changes(packages, state):
     return changes
 
 
-def build_embed(package, latest, old):
-    version = latest["version_number"]
-    change = f"{old['version']} → {version}" if old else f"New mod: {version}"
+def build_embed(package, latest):
+    name = package["name"].replace("_", " ")
+    downloads = sum(version["downloads"] for version in package["versions"])
+    fields = [{"name": "Total downloads", "value": str(downloads)}]
+    if package.get("categories"):  # Discord rejects empty field values
+        categories = ", ".join(package["categories"])
+        fields.append({"name": "Categories", "value": categories[:1024]})
     return {
-        "title": package["name"].replace("_", " ")[:256],
+        "author": {"name": package["owner"][:256]},
+        "title": f"{name} v{latest['version_number']}"[:256],
         "url": package["package_url"],
         "description": (latest.get("description") or "")[:1000],
-        "color": 0xC0392B,
-        "author": {"name": package["owner"][:256]},
         "thumbnail": {"url": latest["icon"]},
-        "fields": [{"name": "Version", "value": change, "inline": True}],
+        "fields": fields,
         "timestamp": latest["date_created"],
     }
 
@@ -116,7 +125,7 @@ def main():
             (p for p in fetch_packages() if p.get("versions")),
             key=lambda p: parse_date(latest_version(p)["date_created"]),
         )
-        embed = build_embed(package, latest_version(package), None)
+        embed = build_embed(package, latest_version(package))
         send(webhook_url, {"content": "Test message", "embeds": [embed]})
         print("Test message sent")
         return
@@ -130,7 +139,7 @@ def main():
         if first_run or (old is None and not NOTIFY_NEW_MODS):
             state[package["full_name"]] = record
         else:
-            to_send.append((package["full_name"], record, build_embed(package, latest, old)))
+            to_send.append((package["full_name"], record, build_embed(package, latest)))
     save_state(state)
 
     # State is updated only after a post succeeds, so failures are retried next run.
