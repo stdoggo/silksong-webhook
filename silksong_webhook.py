@@ -130,7 +130,7 @@ def main():
         )
         latest = latest_version(package)
         embeds = [build_embed(package, latest, is_new) for is_new in (False, True)]
-        content = "Test message (blue: update, green: new mod)"
+        content = "Test message"
         send(webhook_url, {"content": content, "embeds": embeds})
         print("Test message sent")
         return
