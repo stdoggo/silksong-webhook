@@ -1,0 +1,40 @@
+name: Silksong mod notifications
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *" # every 15 minutes
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Only send a test message"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: silksong-webhook
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check mods
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 silksong_webhook.py ${{ inputs.test && '--test' || '' }}
+
+      - name: Save state
+        if: always()
+        run: |
+          [ -f state.json ] || exit 0
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update state.json"
+          git push
