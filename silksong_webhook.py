@@ -12,7 +12,10 @@ from pathlib import Path
 NOTIFY_NEW_MODS = True  # False: only announce updates, not newly uploaded mods
 COLOR_UPDATE = 0x3498DB  # blue
 COLOR_NEW = 0x2ECC71  # green
-EXCLUDED_CATEGORIES = {"AI Generated"}  # Mods with any of these tags are skipped
+COLOR_AI = 0xE74C3C  # red, used for both new and updated AI generated mods
+AI_CATEGORY = "AI Generated"
+AI_WARNING = "⚠️ **AI GENERATED MOD**"
+EXCLUDED_CATEGORIES = set()  # Skip mods with any of these tags, e.g. {"Modpacks"}
 API_URL = os.environ.get(
     "THUNDERSTORE_API_URL",
     "https://thunderstore.io/c/hollow-knight-silksong/api/v1/package-listing-index/",
@@ -39,9 +42,13 @@ def fetch_json(url):
     return json.loads(body)
 
 
-def is_excluded(package):
-    excluded = {category.casefold() for category in EXCLUDED_CATEGORIES}
-    return any(c.casefold() in excluded for c in package.get("categories") or [])
+def has_category(package, names):
+    wanted = {name.casefold() for name in names}
+    return any(c.casefold() in wanted for c in package.get("categories") or [])
+
+
+def is_ai_generated(package):
+    return has_category(package, {AI_CATEGORY})
 
 
 def fetch_packages():
@@ -49,7 +56,7 @@ def fetch_packages():
     packages = [package for url in fetch_json(API_URL) for package in fetch_json(url)]
     if not packages:
         raise RuntimeError("Thunderstore returned an empty list")
-    return [package for package in packages if not is_excluded(package)]
+    return [package for package in packages if not has_category(package, EXCLUDED_CATEGORIES)]
 
 
 def latest_version(package):
@@ -78,12 +85,17 @@ def build_embed(package, latest, is_new):
     if package.get("categories"):  # Discord rejects empty field values
         categories = ", ".join(package["categories"])
         fields.append({"name": "Categories", "value": categories[:1024]})
+    description = (latest.get("description") or "")[:1000]
+    color = COLOR_NEW if is_new else COLOR_UPDATE
+    if is_ai_generated(package):
+        description = f"{AI_WARNING}\n{description}"
+        color = COLOR_AI
     return {
         "author": {"name": package["owner"][:256]},
         "title": f"{name} v{latest['version_number']}"[:256],
         "url": package["package_url"],
-        "description": (latest.get("description") or "")[:1000],
-        "color": COLOR_NEW if is_new else COLOR_UPDATE,
+        "description": description,
+        "color": color,
         "thumbnail": {"url": latest["icon"]},
         "fields": fields,
         "timestamp": latest["date_created"],
@@ -124,13 +136,19 @@ def main():
         sys.exit("DISCORD_WEBHOOK_URL is not set")
 
     if "--test" in sys.argv:
-        package = max(
+        packages = sorted(
             (p for p in fetch_packages() if p.get("versions")),
             key=lambda p: parse_date(latest_version(p)["date_created"]),
+            reverse=True,
         )
-        latest = latest_version(package)
-        embeds = [build_embed(package, latest, is_new) for is_new in (False, True)]
-        content = "Test message"
+        normal = next((p for p in packages if not is_ai_generated(p)), None)
+        ai = next((p for p in packages if is_ai_generated(p)), None)
+        embeds = [
+            build_embed(package, latest_version(package), is_new)
+            for package, is_new in ((normal, False), (normal, True), (ai, False))
+            if package
+        ]
+        content = "Test message (blue: update, green: new mod, red: AI generated)"
         send(webhook_url, {"content": content, "embeds": embeds})
         print("Test message sent")
         return
