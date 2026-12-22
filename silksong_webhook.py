@@ -9,7 +9,9 @@ from datetime import datetime
 from pathlib import Path
 
 # Settings
-NOTIFY_NEW_MODS = False  # True: also announce newly uploaded mods
+NOTIFY_NEW_MODS = True  # False: only announce updates, not newly uploaded mods
+COLOR_UPDATE = 0x3498DB  # blue
+COLOR_NEW = 0x2ECC71  # green
 EXCLUDED_CATEGORIES = {"AI Generated"}  # Mods with any of these tags are skipped
 API_URL = os.environ.get(
     "THUNDERSTORE_API_URL",
@@ -69,7 +71,7 @@ def find_changes(packages, state):
     return changes
 
 
-def build_embed(package, latest):
+def build_embed(package, latest, is_new):
     name = package["name"].replace("_", " ")
     downloads = sum(version["downloads"] for version in package["versions"])
     fields = [{"name": "Total downloads", "value": str(downloads)}]
@@ -81,6 +83,7 @@ def build_embed(package, latest):
         "title": f"{name} v{latest['version_number']}"[:256],
         "url": package["package_url"],
         "description": (latest.get("description") or "")[:1000],
+        "color": COLOR_NEW if is_new else COLOR_UPDATE,
         "thumbnail": {"url": latest["icon"]},
         "fields": fields,
         "timestamp": latest["date_created"],
@@ -125,8 +128,10 @@ def main():
             (p for p in fetch_packages() if p.get("versions")),
             key=lambda p: parse_date(latest_version(p)["date_created"]),
         )
-        embed = build_embed(package, latest_version(package))
-        send(webhook_url, {"content": "Test message", "embeds": [embed]})
+        latest = latest_version(package)
+        embeds = [build_embed(package, latest, is_new) for is_new in (False, True)]
+        content = "Test message (blue: update, green: new mod)"
+        send(webhook_url, {"content": content, "embeds": embeds})
         print("Test message sent")
         return
 
@@ -139,7 +144,7 @@ def main():
         if first_run or (old is None and not NOTIFY_NEW_MODS):
             state[package["full_name"]] = record
         else:
-            to_send.append((package["full_name"], record, build_embed(package, latest)))
+            to_send.append((package["full_name"], record, build_embed(package, latest, old is None)))
     save_state(state)
 
     # State is updated only after a post succeeds, so failures are retried next run.
