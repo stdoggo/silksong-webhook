@@ -23,7 +23,7 @@ API_URL = os.environ.get(
 STATE_FILE = Path(os.environ.get("STATE_FILE", "state.json"))
 
 USER_AGENT = "silksong-mod-webhook/1.0"
-EMBEDS_PER_MESSAGE = 10  # Discord limit
+SECONDS_BETWEEN_MESSAGES = 1  # Stays under the Discord rate limit
 
 
 def parse_date(text):
@@ -166,10 +166,11 @@ def main():
     save_state(state)
 
     # State is updated only after a post succeeds, so failures are retried next run.
-    for start in range(0, len(to_send), EMBEDS_PER_MESSAGE):
-        batch = to_send[start : start + EMBEDS_PER_MESSAGE]
-        send(webhook_url, {"embeds": [embed for _, _, embed in batch]})
-        state.update({name: record for name, record, _ in batch})
+    for index, (name, record, embed) in enumerate(to_send):
+        if index:
+            time.sleep(SECONDS_BETWEEN_MESSAGES)
+        send(webhook_url, {"embeds": [embed]})
+        state[name] = record
         save_state(state)
 
     if first_run:
