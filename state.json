@@ -1460,12 +1460,16 @@
   "version": "0.2.4"
  },
  "citacritta-Aknid_Continuity_Recolour": {
-  "date": "2026-01-06T03:26:47.056247+00:00",
+  "date": "2026-12-23T10:35:22.757447+00:00",
+  "version": "2.0.0"
+ },
+ "citacritta-Fixed_Steel_Soul_HUD": {
+  "date": "2026-12-23T10:37:29.110018+00:00",
   "version": "1.0.0"
  },
  "citacritta-Trypophobia_Friendly_Glooms": {
-  "date": "2026-01-04T04:32:29.738285+00:00",
-  "version": "1.0.2"
+  "date": "2026-12-23T10:38:54.902714+00:00",
+  "version": "2.0.0"
  },
  "coderCleric-Handwarmer": {
   "date": "2025-09-24T22:07:03.482505+00:00",
