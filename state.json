@@ -611,6 +611,10 @@
   "date": "2026-12-23T20:43:57.185062+00:00",
   "version": "1.1.0"
  },
+ "ForeChin99-CrestIndependentToolSlots": {
+  "date": "2026-12-23T21:00:26.364820+00:00",
+  "version": "1.28.1"
+ },
  "ForeChin99-DownJumpFloat": {
   "date": "2026-12-23T20:14:09.897888+00:00",
   "version": "1.0.0"
@@ -618,6 +622,10 @@
  "ForeChin99-FastSilkSoar": {
   "date": "2026-12-23T20:31:21.425118+00:00",
   "version": "1.4.1"
+ },
+ "ForeChin99-SkillCrestSwitcher": {
+  "date": "2026-12-23T20:52:44.465297+00:00",
+  "version": "1.6.4"
  },
  "ForeChin99-ToolVersionSwitcher": {
   "date": "2026-12-23T20:32:29.467661+00:00",
