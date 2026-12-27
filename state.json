@@ -635,6 +635,10 @@
   "date": "2026-12-23T20:14:09.897888+00:00",
   "version": "1.0.0"
  },
+ "ForeChin99-Face_The_Enemy": {
+  "date": "2026-12-27T16:40:12.144534+00:00",
+  "version": "1.0.0"
+ },
  "ForeChin99-FastSilkSoar": {
   "date": "2026-12-23T20:31:21.425118+00:00",
   "version": "1.4.1"
@@ -1692,8 +1696,8 @@
   "version": "0.2.0"
  },
  "danielstegink-WishUtil": {
-  "date": "2026-12-20T22:31:27.730605+00:00",
-  "version": "1.0.0"
+  "date": "2026-12-27T16:45:09.572534+00:00",
+  "version": "1.1.1"
  },
  "danielstegink-WitchBindExtended": {
   "date": "2025-12-22T02:06:05.377115+00:00",
