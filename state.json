@@ -643,8 +643,16 @@
   "date": "2026-12-23T20:31:21.425118+00:00",
   "version": "1.4.1"
  },
+ "ForeChin99-Find_It_All": {
+  "date": "2026-12-29T01:40:31.729405+00:00",
+  "version": "1.0.0"
+ },
  "ForeChin99-Keep_Running": {
   "date": "2026-12-27T11:42:38.490335+00:00",
+  "version": "1.0.0"
+ },
+ "ForeChin99-Kill_Them_All": {
+  "date": "2026-12-29T01:27:21.537554+00:00",
   "version": "1.0.0"
  },
  "ForeChin99-SawtoothCircletVolumeAndEnemyDetection": {
