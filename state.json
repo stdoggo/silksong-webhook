@@ -636,8 +636,8 @@
   "version": "1.0.0"
  },
  "ForeChin99-Face_The_Enemy": {
-  "date": "2026-12-27T16:40:12.144534+00:00",
-  "version": "1.0.0"
+  "date": "2026-12-29T01:52:08.180788+00:00",
+  "version": "1.0.1"
  },
  "ForeChin99-FastSilkSoar": {
   "date": "2026-12-23T20:31:21.425118+00:00",
@@ -647,6 +647,10 @@
   "date": "2026-12-29T01:40:31.729405+00:00",
   "version": "1.0.0"
  },
+ "ForeChin99-HUD_Scaler": {
+  "date": "2026-12-29T01:51:03.935456+00:00",
+  "version": "1.0.0"
+ },
  "ForeChin99-Keep_Running": {
   "date": "2026-12-27T11:42:38.490335+00:00",
   "version": "1.0.0"
@@ -654,6 +658,10 @@
  "ForeChin99-Kill_Them_All": {
   "date": "2026-12-29T01:27:21.537554+00:00",
   "version": "1.0.0"
+ },
+ "ForeChin99-No_Carry_Limits": {
+  "date": "2026-12-29T01:51:25.197211+00:00",
+  "version": "1.1.0"
  },
  "ForeChin99-SawtoothCircletVolumeAndEnemyDetection": {
   "date": "2026-12-27T11:28:06.315101+00:00",
