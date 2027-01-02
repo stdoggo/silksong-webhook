@@ -499,6 +499,10 @@
   "date": "2026-12-31T15:56:26.472973+00:00",
   "version": "1.0.1"
  },
+ "DogeModdingTeam-KnightCoop": {
+  "date": "2027-01-02T07:21:59.161422+00:00",
+  "version": "0.3.1"
+ },
  "DogeModdingTeam-KnightLink": {
   "date": "2027-01-02T06:39:41.646914+00:00",
   "version": "0.1.0"
@@ -900,8 +904,8 @@
   "version": "0.6.0"
  },
  "Luxxu-SSMPNoSyncEnemyQoL_LX": {
-  "date": "2027-01-02T03:46:34.450011+00:00",
-  "version": "1.1.1"
+  "date": "2027-01-02T07:20:20.908265+00:00",
+  "version": "1.1.2"
  },
  "MacroCamillo-SilksongJournalTracker": {
   "date": "2026-12-29T19:39:49.986832+00:00",
